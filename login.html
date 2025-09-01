@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+    body{
+    background-color: white;
+    display:grid;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    font-size: 14px;
+    margin: 0;
+}
+.container{
+padding: 20px 30px;
+width: 350px;;
+background-color: rgb(255, 255, 255);
+border: 1px solid black;
+margin: 0;
+font-size: 14px;
+border-radius: 10px;
+border: none;
+box-shadow: 0 10px 20px rgba(56, 54, 54,0.5);
+}
+.container input{
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      
+}
+.container h1,p{
+    text-align: center;
+}
+
+.container button{
+    width:100%;
+    background-color:  #4e5661f0 ;
+    color: white;
+    padding:10px;
+    border-radius:5px;
+    cursor: pointer;
+    border: none;
+
+
+}
+.container button:hover{
+    background-color:  #232f3e;
+}
+a{
+    color: black;
+    text-decoration: none;
+}
+</style>
+    <meta charset="UTF-8" />
+    <title>Login Form</title>
+</head>
+<body>
+    <div class="container" id="login-section">
+    <h1>Login</h1>
+    <form style="text-align: center;">
+        <input type="text" placeholder="Username" id="username" required><br>
+        <input type="password" placeholder="Password" id="password" required><br>
+        <button type="button" onclick="login()">Login</button><br>
+        <p><a>forgot password ?</a></p>
+    </form>
+    </div>
+    <script>function login() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+
+      const validUsername = "mohansai";
+       const validPassword = "1118";
+
+      if (username === validUsername  && password === validPassword) {
+       
+           
+           window.location.href=" http://127.0.0.1:5502/webpage.html";
+      } else {
+       
+        alert("Invalid username or password");
+     }
+}
+ </script>
+
+</body>
+</html>

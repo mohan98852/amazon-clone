@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Women's Wear</title>
+  <style>
+    body { font-family: Arial; margin: 0; padding: 0; }
+    .main-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 220px;
+      height: auto;
+      background: #f7f7f7;
+      box-shadow: 2px 0 8px #eee;
+      padding: 32px 20px 20px 20px;
+      box-sizing: border-box;
+      position: fixed;
+      top: 0;
+      left: 0;
+       
+       
+      overflow-y: auto;
+    }
+    .container {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      margin-left: 230px;
+      padding: 32px 20px 20px 20px;
+      box-sizing: border-box;
+    }
+    .product {
+      width: 200px;
+      height: 300px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      box-shadow: 0 0 10px lightgray;
+      text-align: center;
+      padding: 10px;
+      background-color: #fff;
+    }
+    .product img { width: 100%; height: 150px; object-fit: cover; }
+    .price { color: green; font-weight: bold; }
+    .mrp { text-decoration: line-through; color: gray; margin-left: 5px; }
+    .discount { color: red; }
+    .back { text-align: center; margin-top: 20px; }
+    .sidebar-title {
+      font-size: 1.2em;
+      font-weight: bold;
+      margin-bottom: 18px;
+      text-align: left;
+      color: #313131;
+    }
+    .filter-group {
+      margin-bottom: 32px;
+      text-align: left;
+    }
+    .filter-group label {
+      font-weight: normal;
+      margin-left: 6px;
+    }
+    .filter-color-list {
+       height: auto;
+      
+      margin-bottom: 12px;
+    }
+    .filter-section {
+      display: none;   
+    }
+    #priceValue { font-weight: bold; color: #444; }
+    @media (max-width: 900px) {
+      .main-layout { flex-direction: column; }
+      .sidebar {   box-shadow: none; padding: 20px 10px 10px 10px;}
+      .container { padding: 20px 10px 10px 10px; }
+    }
+  </style>
+</head>
+<body>
+   <h1 style="text-align:center;">Women's Wear</h1>
+  <div class="main-layout">
+
+    <aside class="sidebar">
+      <div class="sidebar-title">Filter Products</div>
+      <div class="filter-group">
+        <div style="font-weight: bold; margin-bottom: 7px;">By Colour</div>
+        <div class="filter-color-list" id="colorFilterList">
+         
+        </div>
+      </div>
+      <div class="filter-group">
+        <div style="font-weight: bold; margin-bottom: 7px;">By Price</div>
+        <label for="priceRange">₹0 to <span id="priceValue">5000</span></label>
+        <input type="range" min="0" max="5000" value="5000" id="priceRange" step="100" oninput="updatePriceAndFilter()">
+      </div>
+    </aside>
+  
+    <div class="container" id="product-container"></div>
+  </div>
+  <div class="back"><a href="webpage.html">Home</a></div>
+  <script>
+    const products = [
+    
+      {
+        product: "Shirt", color: "blue",
+        image: "https://m.media-amazon.com/images/I/71YnjSgRT+L._AC_UL480_FMwebp_QL65_.jpg",
+        price: 1100, mrp: 1600, discount: "25% off" 
+      },
+      {
+        product: "Pants", color: "black",
+        image: "https://m.media-amazon.com/images/I/61wvC1+w57L._AC_UL480_FMwebp_QL65_.jpg",
+        price: 1800, mrp: 2600, discount: "30% off" 
+      },
+      {
+        product: "Saree", color: "red",
+        image: "https://m.media-amazon.com/images/I/51VB9BxibxL._AC_UL480_FMwebp_QL65_.jpg",
+        price: 800, mrp: 1000, discount: "20% off" 
+      },
+      {
+        product: "Kurta", color: "yellow",
+        image: "https://m.media-amazon.com/images/I/71mX4WATh-L._AC_UL480_FMwebp_QL65_.jpg",
+        price: 650, mrp: 1000, discount: "26% off" 
+      },
+      {
+        product: "Saree", color: "yellow",
+        image: "https://m.media-amazon.com/images/I/51a8CaM8koL._AC_UL480_FMwebp_QL65_.jpg",
+        price: 150, mrp: 1000, discount: "85% off"
+      },
+      {
+        product: "Dress", color: "pink",
+        image: " https://www.vastranand.in/cdn/shop/files/1_871d6045-82d0-4209-b464-46ce51a4c7f3.jpg?v=1743078107",
+        price: 1200, mrp: 2000, discount: "40% off"
+      },
+      {
+        product: "Jeans", color: "blue",
+        image: " https://www.crossjeans.com/cdn/shop/files/P_429_084_cross_jeans_null_1_1445x.jpg?v=1712169195",
+        price: 999, mrp: 1800, discount: "44% off"
+      },
+      {
+        product: "Anarkali", color: "green",
+        image: "https://empress-clothing.com/cdn/shop/files/SEN3023C.jpg?v=1709297426 ",
+        price: 2200, mrp: 3500, discount: "37% off"
+      },
+      {
+        product: "Leggings", color: "black",
+        image: "https://michellesalins.in/wp-content/uploads/2020/03/29-3-700x933.jpg",
+        price: 300, mrp: 450, discount: "33% off"
+      },
+      {
+        product: "Tunic", color: "white",
+        image: "https://i.etsystatic.com/23258291/r/il/0cda30/4730444497/il_fullxfull.4730444497_jhn8.jpg ",
+        price: 850, mrp: 1200, discount: "29% off"
+      },
+      {
+        product: "Jacket", color: "grey",
+        image: "  https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjNuEwJWGOg6ABcZh6RB88JvLhYWoB4eXX5w&s",
+        price: 1700, mrp: 2500, discount: "32% off"
+      },
+      {
+        product: "Top", color: "red",
+        image: "https://www.shions.in/cdn/shop/files/DEB6745F-0E7B-4247-AEE9-C18824F47923.jpg?v=1738747445 ",
+        price: 550, mrp: 800, discount: "31% off"
+      },
+      {
+        product: "Kurti", color: "orange",
+        image: "https://assets.ajio.com/medias/sys_master/root/20240909/SQhr/66dec3901d763220fad1aeaa/-473Wx593H-700394370-orange-MODEL2.jpg ",
+        price: 700, mrp: 1200, discount: "41% off"
+      },
+      {
+        product: "Palazzo", color: "beige",
+        image: "https://saadaa.in/cdn/shop/products/5_c2ccda06-f194-4f65-9b83-6c4961a2ad35.jpg?v=1694159988&width=1350",
+        price: 900, mrp: 1500, discount: "40% off"
+      },
+      {
+        product: "Dupatta", color: "golden",
+        image: "https://imagescdn.jaypore.com/img/app/product/3/39579143-11364140.jpg?w=500&auto=format ",
+        price: 400, mrp: 600, discount: "33% off"
+      },
+      {
+        product: "Lehenga", color: "maroon",
+        image: " https://m.media-amazon.com/images/I/71BLk6HQLXL._UY1100_.jpg",
+        price: 3400, mrp: 4700, discount: "28% off"
+      },
+      {
+        product: "Gown", color: "navy blue",
+        image: "https://www.koskii.com/cdn/shop/products/koskii-navy-blue-sequins-raw-silk-designer-gown-gnrm0018395_navy_blue_1.jpg?v=1656932398&width=1080",
+        price: 2700, mrp: 3500, discount: "23% off"
+      },
+      {
+        product: "Jumpsuit", color: "purple",
+        image: "https://images.meesho.com/images/products/511141634/zilpv_512.jpg",
+        price: 1400, mrp: 2000, discount: "30% off"
+      },
+      {
+        product: "Skirt", color: "white",
+        image: "https://m.media-amazon.com/images/I/714vJTaR0pL._UY1100_.jpg",
+        price: 650, mrp: 1200, discount: "45% off"
+      },
+      {
+        product: "Blouse", color: "pink",
+        image: "https://img.faballey.com/images/Product/ISS00145Z/d3.jpg",
+        price: 350, mrp: 700, discount: "50% off"
+      },
+      {
+        product: "Sweater", color: "cream",
+        image: "https://assets.ajio.com/medias/sys_master/root/20240822/CY5S/66c7313b6f60443f311f9a56/-473Wx593H-443040452-cream-MODEL.jpg",
+        price: 1200, mrp: 1700, discount: "29% off"
+      },
+      {
+        product: "Cardigan", color: "olive",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9isS4w8GzJHFYxMaSHysUYvVMUIp8CV_D_w&s",
+        price: 1450, mrp: 2100, discount: "31% off"
+      },
+      {
+        product: "Shorts", color: "blue",
+        image: "https://levi.in/cdn/shop/files/A52580008_05_Detail_4c4e32a4-a567-4948-bd78-696564c90aeb.jpg?v=1724318877&width=1445",
+        price: 400, mrp: 600, discount: "33% off"
+      },
+      {
+        product: "Ethnic Dress", color: "green",
+        image: "https://images.meesho.com/images/products/414588966/ldftw_512.webp",
+        price: 1950, mrp: 3200, discount: "39% off"
+      },
+      {
+        product: "Churidaar", color: "violet",
+        image: " https://i.pinimg.com/474x/25/c3/4d/25c34ddf199d466f9929baa31e91f5a3.jpg",
+        price: 550, mrp: 900, discount: "39% off"
+      },
+      {
+        product: "Salwar Suit", color: "blue",
+        image: "https://queensuits.com/wp-content/uploads/2024/04/Majestic-Navy-Blue-Color-Pure-Chinnon-Silk-Embroidery-Salwar-Suit-4-3.jpeg",
+        price: 1250, mrp: 2100, discount: "40% off"
+      },
+      {
+        product: "Denim Jacket", color: "blue",
+        image: "https://5.imimg.com/data5/ANDROID/Default/2021/12/VY/DI/XM/78902537/product-jpeg-500x500.jpg",
+        price: 1050, mrp: 1600, discount: "34% off"
+      },
+      {
+        product: "Blazer", color: "black",
+        image: "https://images.meesho.com/images/products/111951391/xsp0t_512.webp",
+        price: 2200, mrp: 3500, discount: "37% off"
+      },
+      {
+        product: "Crop Top", color: "yellow",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFt8IS5Tuhy3N7-PINgTVzRqSZaz05GIvF_g&s",
+        price: 500, mrp: 900, discount: "44% off"
+      },
+      {
+        product: "Patiala", color: "red",
+        image: "https://m.media-amazon.com/images/I/710Ppu96dnL._UY1100_.jpg",
+        price: 750, mrp: 1500, discount: "50% off"
+      },
+      {
+        product: "Shrug", color: "grey",
+        image: "https://assets.myntassets.com/dpr_1.5,q_60,w_400,c_limit,fl_progressive/assets/images/26286392/2023/12/7/7ec3950f-1067-4680-984c-3693958fbc691701890774379Shrug1.jpg",
+        price: 850, mrp: 1200, discount: "29% off"
+      },
+      {
+        product: "Dungaree", color: "blue",
+        image: "https://m.media-amazon.com/images/I/81m0GGCFCOL._UY350_.jpg",
+        price: 1100, mrp: 1800, discount: "39% off"
+      },
+      {
+        product: "Kurta Set", color: "peach",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTC8kALW8F78MolIitk_kJ30hgtXHfU4ae61A&s",
+        price: 1350, mrp: 2000, discount: "33% off"
+      },
+      {
+        product: "Joggers", color: "grey",
+        image: "https://assets.ajio.com/medias/sys_master/root/20240705/LBgZ/668812121d763220faf8567c/-473Wx593H-442253317-grey-MODEL.jpg",
+        price: 820, mrp: 1200, discount: "31% off"
+      },
+      {
+        product: "T-Shirt", color: "white",
+        image: "https://wwd.com/wp-content/uploads/2022/03/best-white-t-shirt-copy.jpg?w=911&h=510&crop=1",
+        price: 400, mrp: 700, discount: "43% off"
+      },
+      {
+        product: "Formal Shirt", color: "blue",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTaUcWCmYm2CJBZostbfboKRyQbCaQOpbuO5g&s",
+        price: 800, mrp: 1300, discount: "38% off"
+      },
+      {
+        product: "Printed Saree", color: "yellow",
+        image: "https://img.faballey.com/images/Product/XSR04242B/d3.jpg",
+        price: 1000, mrp: 2000, discount: "50% off"
+      },
+      {
+        product: "Velvet Dress", color: "maroon",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQvNYwN4v0AO3upCXTwodSnzCO35BVzPNiEkw&s",
+        price: 1850, mrp: 2500, discount: "26% off"
+      },
+      {
+        product: "Slit Skirt", color: "black",
+        image: "https://trendarrest.com/cdn/shop/files/SK601206_12342c75-c5ea-4833-8215-a5ba2d4b03e2.jpg?v=1749799442",
+        price: 950, mrp: 1400, discount: "32% off"
+      },
+      {
+        product: "Midi Dress", color: "floral",
+        image: "https://assets.myntassets.com/w_412,q_60,dpr_2,fl_progressive/assets/images/30207959/2024/JULY/13/ExWSjWDb_6778406661e446619aa1893918ba20e8.jpg",
+        price: 1499, mrp: 2000, discount: "25% off"
+      },
+      {
+        product: "Frock", color: "purple",
+        image: "https://mahezon.in/cdn/shop/files/IMG-20241011_125303_015_500x641_crop_center.jpg?v=1728632674",
+        price: 1000, mrp: 1500, discount: "33% off"
+      },
+      {
+        product: "Party Gown", color: "black",
+        image: "https://assets.myntassets.com/w_412,q_auto:best,dpr_2,fl_progressive/assets/images/8160657/2019/1/10/c5e96b8d-a945-48b1-890c-4fd355a211ea1547104822212-STREET-9-Women-Dresses-9551547104820842-1.jpg",
+        price: 2900, mrp: 4000, discount: "28% off"
+      },
+      {
+        product: "Kaftan", color: "green",
+        image: "https://clothsvilla.com/cdn/shop/products/Green-Color-Digital-Bandhej-Print-Gota-Patti-Lace-Border-Work-Pure-Gaji-Silk-Kaftan-in-women-fashion-by-looknbook-art.jpg",
+        price: 1200, mrp: 1700, discount: "29% off"
+      },
+      {
+        product: "Tank Top", color: "blue",
+        image: "https://img.tatacliq.com/images/i4/437Wx649H/MP000000005046112_437Wx649H_20190713073744.jpeg",
+        price: 299, mrp: 599, discount: "50% off"
+      },
+      {
+        product: "Culottes", color: "peach",
+        image: "https://assets.myntassets.com/dpr_1.5,q_60,w_400,c_limit,fl_progressive/assets/images/10902310/2025/1/3/1989fc92-1949-4664-b054-6e0be3cd0e5a1735909678405-Go-Colors-Women-Peach-Coloured-Wide-Leg-High-Rise-Solid-Culo-1.jpg",
+        price: 899, mrp: 1200, discount: "25% off"
+      },
+      {
+        product: "Wrap Dress", color: "red",
+        image: "https://www.berrylush.com/cdn/shop/products/1_77bc89fb-9c32-4f41-847b-850a4ac53648.jpg?v=1752845084",
+        price: 1199, mrp: 1800, discount: "33% off"
+      },
+      {
+        product: "Ethnic Skirt", color: "multi",
+        image: "https://m.media-amazon.com/images/I/91J6eRqrEEL._UY1100_.jpg",
+        price: 1100, mrp: 1600, discount: "31% off"
+      },
+      {
+        product: "Printed Kurta", color: "yellow",
+        image: "https://yashgallery.com/cdn/shop/products/1191YKYELLOW_5.jpg?v=1752069345",
+        price: 799, mrp: 1300, discount: "39% off"
+      },
+      {
+        product: "Maxi Dress", color: "navy",
+        image: "https://img.tatacliq.com/images/i22//437Wx649H/MP000000023875317_437Wx649H_202501131721491.jpeg",
+        price: 1300, mrp: 2000, discount: "35% off"
+      },
+      {
+        product: "Formal Pant", color: "black",
+        image: "https://m.media-amazon.com/images/I/51-HEoWOpaL._UY1100_.jpg",
+        price: 999, mrp: 1600, discount: "37% off"
+      },
+      {
+        product: "Peplum Top", color: "red",
+        image: "https://img.tatacliq.com/images/i13/437Wx649H/MP000000019492114_437Wx649H_202309291650561.jpeg",
+        price: 650, mrp: 1200, discount: "46% off"
+      },
+      {
+        product: "Jeggings", color: "black",
+        image: "https://contents.mediadecathlon.com/p2632498/565adf5cf21b4ce780d5ecb30564bfcd/p2632498.jpg?format=auto&quality=70&f=2520x0",
+        price: 599, mrp: 1100, discount: "45% off"
+      },
+      {
+        product: "Lace Top", color: "white",
+        image: "https://stylequotient.co.in/cdn/shop/products/22391486_3.jpg?v=1679458915",
+        price: 750, mrp: 1300, discount: "42% off"
+      },
+      {
+        product: "Silk Saree", color: "red",
+        image: "https://ibisfab.com/cdn/shop/products/red-colored-soft-silk-printed-saree-with-blouse.jpg?v=1716027073",
+        price: 2700, mrp: 4000, discount: "32% off"
+      },
+      {
+        product: "Woolen Shawl", color: "brown",
+        image: "https://m.media-amazon.com/images/I/61iXOKAwcgL._AC_UL480_FMwebp_QL65_.jpg",
+        price: 600, mrp: 1100, discount: "45% off"
+      },
+      {
+        product: "Tunic Dress", color: "blue",
+        image: "https://m.media-amazon.com/images/I/81-YPYhE7qL._AC_UL480_FMwebp_QL65_.jpg",
+        price: 950, mrp: 1500, discount: "37% off"
+      },
+      {
+        product: "Casual Top", color: "pink",
+        image: "https://m.media-amazon.com/images/I/51AZ7r2vWyL._AC_UL480_FMwebp_QL65_.jpg",
+        price: 450, mrp: 700, discount: "36% off"
+      },
+      {
+        product: "Formal Blazer", color: "grey",
+        image: "https://m.media-amazon.com/images/I/51aR-BExmaL._AC_UL480_FMwebp_QL65_.jpg",
+        price: 2100, mrp: 3200, discount: "34% off"
+      },
+      {
+        product: " Pants", color: "purple",
+        image: "https://m.media-amazon.com/images/I/41kyDXpB4HL._SY606_.jpg",
+        price: 550, mrp: 800, discount: "31% off"
+      },
+      {
+        product: "Printed Gown", color: "peach",
+        image: "https://m.media-amazon.com/images/I/61k4pBbmYaL._AC_UL480_FMwebp_QL65_.jpg",
+        price: 1600, mrp: 2200, discount: "27% off"
+      },
+      {
+        product: "Chiffon Saree", color: "green",
+        image: "https://m.media-amazon.com/images/I/71mXW0j4vjS._AC_UL480_FMwebp_QL65_.jpg",
+        price: 1400, mrp: 2000, discount: "30% off"
+      },
+      {
+        product: "Treggings", color: "black",
+        image: "https://m.media-amazon.com/images/I/51RNS55oVyL._SY679_.jpg",
+        price: 799, mrp: 1200, discount: "33% off"
+      },
+      {
+        product: "Camisole", color: "white",
+        image: "https://m.media-amazon.com/images/I/61JLD4KtBDL._AC_UL480_FMwebp_QL65_.jpg",
+        price: 299, mrp: 499, discount: "40% off"
+      },
+      {
+        product: "Sweatshirt", color: "grey",
+        image: "https://m.media-amazon.com/images/I/91Iw0LheFZL._AC_UL480_FMwebp_QL65_.jpg",
+        price: 899, mrp: 1300, discount: "31% off"
+      },
+      {
+        product: "Peasant Top", color: "yellow",
+        image: "https://m.media-amazon.com/images/I/81CCkDRjwTL._AC_UL480_FMwebp_QL65_.jpg",
+        price: 600, mrp: 1000, discount: "40% off"
+      }
+    ];
+
+    const container = document.getElementById("product-container");
+    const priceRange = document.getElementById("priceRange");
+    const priceValue = document.getElementById("priceValue");
+    const colorFilterList = document.getElementById("colorFilterList");
+
+     
+    const colorSet = new Set(products.map(p => p.color.trim().toLowerCase()));
+    const colorList = Array.from(colorSet).sort();
+
+    // Render color checkboxes
+    function renderColorFilters() {
+      colorList.forEach(color => {
+        const id = "color_" + color.replace(/\s/g, '_');
+        const div = document.createElement("div");
+        div.innerHTML = `<input type="checkbox" id="${id}" value="${color}" onchange="filterProducts()">
+                         <label for="${id}">${capitalize(color)}</label>`;
+        colorFilterList.appendChild(div);
+      });
+    }
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    
+    function getSelectedColors() {
+      const checked = colorList.filter(color => {
+        const box = document.getElementById("color_" + color.replace(/\s/g, '_'));
+        return box && box.checked;
+      });
+      return checked;
+    }
+
+    // Filter and render products
+    function filterProducts() {
+      const maxPrice = Number(priceRange.value);
+      priceValue.textContent = maxPrice;
+      const selectedColors = getSelectedColors();
+
+      let filtered = products.filter(p => p.price <= maxPrice);
+      if (selectedColors.length > 0) {
+        filtered = filtered.filter(p => selectedColors.includes(p.color.trim().toLowerCase()));
+      }
+      renderProducts(filtered);
+    }
+    function updatePriceAndFilter() {
+      priceValue.textContent = priceRange.value;
+      filterProducts();
+    }
+
+    // Render product cards
+    function renderProducts(filteredProducts) {
+      container.innerHTML = "";
+      
+      filteredProducts.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "product";
+        div.innerHTML = `
+          <img src="${p.image}" alt="${p.product}">
+          <h3>${p.product}</h3>
+          <p class="price">₹${p.price}<span class="mrp">₹${p.mrp}</span></p>
+          <p class="discount">${p.discount}</p>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    
+    renderColorFilters();
+    filterProducts();
+
+     
+  </script>
+</body>
+</html>
